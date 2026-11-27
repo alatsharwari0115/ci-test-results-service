@@ -9,6 +9,7 @@ def temp_db(tmp_path, monkeypatch):
     db.init_db()
 
 client = TestClient(app)
+VALID = {"test_name": "test_login", "status": "passed", "commit_sha": "abc123", "duration_ms": 120}
 
 def test_health_returns_ok():
     response = client.get("/health")
@@ -95,3 +96,24 @@ def test_flaky_rates_endpoint_returns_rate_per_test():
     response = client.get("/flaky/rates")
 
     assert response.json() == [{'test_name': 'test_login', 'commits': 2, 'flaky_commits': 1, 'flakiness_rate': 0.5}, {'test_name': 'test_search', 'commits': 1, 'flaky_commits': 1, 'flakiness_rate': 1.0}]
+
+def test_empty_results_list_returns_empty_list():
+    response = client.get("/results")
+    assert response.status_code == 200
+    assert response.json() == []
+
+def test_flaky_on_empty_database_returns_empty_list():
+    assert client.get("/flaky").json() == []
+
+def test_flaky_rates_on_empty_database_returns_empty_list():
+    assert client.get("/flaky/rates").json() == []
+
+def test_negative_duration_returns_422():
+    response = client.post("/results", json={**VALID, "duration_ms": -1})
+    assert response.status_code == 422
+    assert response.json()['detail'][0]['loc'] == ['body', 'duration_ms']
+
+def test_empty_test_name_returns_422():
+    response = client.post("/results", json={**VALID, "test_name": ''})
+    assert response.status_code == 422
+    assert response.json()['detail'][0]['loc'] == ['body', 'test_name']

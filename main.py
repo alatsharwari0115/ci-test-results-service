@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from fastapi import FastAPI
 from typing import Literal
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from contextlib import asynccontextmanager
 import db
 
@@ -12,12 +12,13 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+VALID = {"test_name": "test_login", "status": "passed", "commit_sha": "abc123", "duration_ms": 120}
 
 class ResultIn(BaseModel):
-    test_name: str
+    test_name: str = Field(min_length=1)
     status: Literal["passed","failed"]
     commit_sha: str
-    duration_ms: int
+    duration_ms: int  = Field(ge=0)
 
 @app.get("/")
 def read_root():
