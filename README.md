@@ -6,6 +6,7 @@ A backend service that collects CI test results, stores them, and flags flaky te
 
 ## What It Does
 - Accepts test results from CI pipelines through a REST API, with request validation
+- Validates input: test_name must be non-empty and duration_ms must be zero or more.
 - Stores results in SQLite, so data survives restarts
 - Detects flaky tests: a test is flaky when it both passed and failed on the **same commit**
 - Reports a per-test **flakiness rate** across commits
