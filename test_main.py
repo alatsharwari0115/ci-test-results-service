@@ -3,11 +3,6 @@ import pytest
 from main import app
 import db
 
-@pytest.fixture(autouse=True)
-def temp_db(tmp_path, monkeypatch):
-    monkeypatch.setattr(db,'DB_PATH',str(tmp_path / "test.db"))
-    db.init_db()
-
 client = TestClient(app)
 VALID = {"test_name": "test_login", "status": "passed", "commit_sha": "abc123", "duration_ms": 120}
 
